@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>智能英语单词跟读练习系统</title>
+
+    <!-- 字体 & 图标 -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Nunito:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <!-- 样式 -->
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- 逻辑脚本 -->
+    <script defer src="app.js"></script>
+</head>
+<body>
+    <div class="container">
+
+        <!-- 头部 -->
+        <header>
+            <h1><i class="fas fa-book-open"></i> 智能英语单词跟读系统</h1>
+            <p class="subtitle">支持词书管理与数据持久化（使用浏览器系统语音）</p>
+        </header>
+
+        <!-- 导航+主题选择 -->
+        <div class="tab-navigation">
+            <button class="tab-btn active" data-tab="study">
+                <i class="fas fa-graduation-cap"></i> 学习模式
+            </button>
+            <button class="tab-btn" data-tab="import">
+                <i class="fas fa-file-import"></i> 导入单词
+            </button>
+            <button class="tab-btn" data-tab="books">
+                <i class="fas fa-book"></i> 词书管理
+            </button>
+
+            <!-- 主题选择器位置改为导航栏右侧 -->
+            <div class="theme-select-container-inline">
+                <label for="themeSelect">主题：</label>
+                <select id="themeSelect"></select>
+            </div>
+        </div>
+
+        <!-- 学习页面 -->
+        <div id="study" class="tab-content active">
+
+            <div class="word-display-area">
+                <div class="word-number">
+                    单词 <span id="currentIndex">0</span> / <span id="totalWords">0</span>
+                </div>
+                <div class="english-word" id="englishWord">暂无单词</div>
+                <div class="phonetic" id="phonetic">[请先导入词书]</div>
+                <div class="chinese-meaning" id="chineseMeaning">请从“导入单词”页面导入，并在“词书管理”中选择词书</div>
+            </div>
+
+            <div class="word-search">
+                <input type="text" id="searchInput" placeholder="输入单词编号、英文或中文含义进行搜索..." />
+                <button class="search-btn" id="searchBtn">
+                    <i class="fas fa-search"></i> 搜索单词
+                </button>
+            </div>
+
+            <div class="controls">
+                <button class="control-btn play-btn" id="playBtn">
+                    <i class="fas fa-play icon"></i> 播放单词
+                </button>
+                <button class="control-btn auto-btn" id="autoBtn">
+                    <i class="fas fa-sync-alt icon"></i> 自动播放
+                </button>
+                <button class="control-btn prev-btn" id="prevBtn">
+                    <i class="fas fa-chevron-left icon"></i> 上一个
+                </button>
+                <button class="control-btn next-btn" id="nextBtn">
+                    <i class="fas fa-chevron-right icon"></i> 下一个
+                </button>
+            </div>
+
+            <!-- 语音选择 -->
+            <div class="voice-select-container">
+                <div class="voice-select-group">
+                    <label for="voiceProfileSelect">语音风格：</label>
+                    <select id="voiceProfileSelect"></select>
+                </div>
+                <div class="voice-select-group">
+                    <label for="systemVoiceSelect">系统声音：</label>
+                    <select id="systemVoiceSelect"></select>
+                </div>
+            </div>
+
+            <div class="status-bar">
+                <div class="progress">
+                    进度:
+                    <span id="progressText">0/0</span>
+                    • 已学习:
+                    <span id="learnedCount">0</span> 个单词
+                </div>
+                <div class="speed-control">
+                    <span class="speed-label">发音速度:</span>
+                    <button class="speed-btn" id="speedBtn">正常速度</button>
+                </div>
+            </div>
+
+            <button class="show-word-list-btn" id="showWordListBtn">
+                <i class="fas fa-list"></i> 查看单词列表
+            </button>
+        </div>
+
+        <!-- 导入页面 -->
+        <div id="import" class="tab-content">
+            <div class="import-area">
+                <h2 class="import-title">
+                    <i class="fas fa-paste"></i> 粘贴单词数据
+                </h2>
+                <textarea class="import-textarea" id="importTextarea" placeholder="请输入单词内容..."></textarea>
+
+                <div class="import-buttons">
+                    <button class="import-btn" id="importBtn">
+                        <i class="fas fa-upload"></i> 导入为词书
+                    </button>
+                    <button class="import-btn clear" id="clearImportBtn">
+                        <i class="fas fa-trash-alt"></i> 清空内容
+                    </button>
+                    <button class="import-btn load-default" id="loadDefaultBtn">
+                        <i class="fas fa-download"></i> 加载示例单词
+                    </button>
+                </div>
+
+                <div class="import-status" id="importStatus"></div>
+            </div>
+        </div>
+
+        <!-- 词书管理 -->
+        <div id="books" class="tab-content">
+            <div class="book-management">
+                <h2 class="book-title">
+                    <i class="fas fa-book"></i> 词书管理
+                </h2>
+
+                <div class="books-container" id="booksContainer">
+                    <div class="no-books-message" id="noBooksMessage">
+                        <i class="fas fa-book-open" style="font-size: 3rem; margin-bottom: 15px; color: #ffd3c2"></i>
+                        <p>暂无词书，请前往“导入单词”页面创建您的第一个词书</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>智能英语单词跟读练习系统 | 使用浏览器默认语音</p>
+            <p class="word-count">
+                当前词书: <span id="currentBookName">未选择</span> |
+                总词书数量: <span id="totalBooksCount">0</span>
+            </p>
+        </footer>
+    </div>
+
+    <!-- 词书命名弹窗 -->
+    <div class="word-list-modal" id="bookNameModal">
+        <div class="word-list-content">
+            <button class="close-modal" id="closeBookNameModal">&times;</button>
+            <h2 class="word-list-title"><i class="fas fa-edit"></i> 命名词书</h2>
+            <input type="text" class="book-name-input" id="bookNameInput" placeholder="请输入词书名称" />
+            <div class="import-buttons" style="margin-top: 30px">
+                <button class="import-btn" id="saveBookBtn">
+                    <i class="fas fa-save"></i> 保存词书
+                </button>
+                <button class="import-btn clear" id="cancelBookBtn">
+                    <i class="fas fa-times"></i> 取消
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 单词列表弹窗 -->
+    <div class="word-list-modal" id="wordListModal">
+        <div class="word-list-content">
+            <button class="close-modal" id="closeModal">&times;</button>
+            <h2 class="word-list-title"><i class="fas fa-book"></i> 单词列表</h2>
+            <div class="word-list-grid" id="wordListGrid"></div>
+        </div>
+    </div>
+</body>
+</html>
